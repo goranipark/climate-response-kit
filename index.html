@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기후변화 대응 조사 자료실 | 4학년 과학</title>
+<style>
+  /* ===== 기본 색과 글꼴 ===== */
+  :root{
+    --bg:#f6f4ee; --paper:#ffffff; --ink:#1f2a2e; --sub:#5b676b; --line:#e3ded2;
+    --green:#1f6f50; --green-soft:#e3f1ea;
+    --world:#2a6fb0; --world-soft:#e4effa;
+    --korea:#c4553a; --korea-soft:#fbe9e3;
+    --life:#3f8a3a; --life-soft:#e8f4e4;
+    --accent:#e8833a; --warn:#b4471f; --warn-soft:#fff1e8;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:17px;line-height:1.7;word-break:keep-all;}
+  a{color:var(--world)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  /* ===== 머리말 ===== */
+  header.hero{background:linear-gradient(135deg,#1f6f50 0%,#2a6fb0 100%);color:#fff;padding:34px 0 30px}
+  .hero .unit{display:inline-block;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:999px;font-size:14px}
+  .hero h1{margin:10px 0 6px;font-size:32px;line-height:1.3}
+  .hero p{margin:0;opacity:.92}
+
+  /* ===== 미션 ===== */
+  .mission{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:-18px auto 0;position:relative}
+  .step{background:var(--paper);border-radius:var(--radius);padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+  .step b{display:block;font-size:15px;color:var(--green)}
+  .step span{font-size:15px;color:var(--sub)}
+
+  nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+  nav.jump a{background:var(--paper);border:1px solid var(--line);padding:6px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:15px}
+
+  section{margin:30px 0}
+  h2{font-size:24px;margin:0 0 6px}
+  .lead{color:var(--sub);margin:0 0 14px}
+
+  /* ===== 필터와 뽑기 ===== */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .chip{border:2px solid var(--line);background:var(--paper);padding:6px 14px;border-radius:999px;font-size:15px}
+  .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+  .draw{margin-left:auto;background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:12px;font-weight:700;font-size:16px;box-shadow:0 3px 0 #b8611f}
+  .draw:active{transform:translateY(2px);box-shadow:0 1px 0 #b8611f}
+
+  /* ===== 카드 ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:left;
+    display:flex;flex-direction:column;gap:6px;transition:transform .12s, box-shadow .12s;position:relative;min-height:190px}
+  .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.09);outline:none}
+  .card .top{display:flex;justify-content:space-between;align-items:center}
+  .card .emo{font-size:34px;line-height:1}
+  .badge{font-size:13px;padding:2px 10px;border-radius:999px;font-weight:700}
+  .g-world .badge{background:var(--world-soft);color:var(--world)}
+  .g-korea .badge{background:var(--korea-soft);color:var(--korea)}
+  .g-life  .badge{background:var(--life-soft);color:var(--life)}
+  .card .who{font-size:14px;color:var(--sub);font-weight:700}
+  .card h3{margin:0;font-size:18px;line-height:1.4}
+  .card .hook{font-size:15px;color:var(--sub);margin:0}
+  .card .tag{margin-top:auto;font-size:13px;color:var(--sub)}
+  .card.picked{outline:4px solid var(--accent);animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+  /* ===== 자세히 보기(블로그형) ===== */
+  .modal{position:fixed;inset:0;background:rgba(20,30,30,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+  .modal.open{display:flex}
+  article.post{background:var(--paper);max-width:760px;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .post-head{padding:22px 26px 18px;color:#fff}
+  .post-head.world{background:var(--world)} .post-head.korea{background:var(--korea)} .post-head.life{background:var(--life)}
+  .post-head .emo{font-size:44px}
+  .post-head .who{opacity:.9;font-weight:700}
+  .post-head h2{color:#fff;font-size:26px;margin:4px 0 0}
+  .close{float:right;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:16px}
+  .post-body{padding:20px 26px 26px}
+  .post-body h4{margin:22px 0 6px;font-size:18px;color:var(--green)}
+  .post-body p{margin:0 0 10px}
+  .post-body ul{margin:0 0 10px;padding-left:22px}
+  .nocopy{-webkit-user-select:none;user-select:none}
+  .numbox{display:flex;gap:16px;align-items:center;background:var(--bg);border-radius:14px;padding:14px 18px;margin:16px 0}
+  .numbox .big{font-size:34px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .numbox .lbl{color:var(--sub);font-size:15px}
+  .think{background:#fff8d9;border-left:6px solid #f0c419;border-radius:10px;padding:12px 14px}
+  .srcbox{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:15px}
+  .srcbox .one{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+  .srcbox .one:last-child{border-bottom:none}
+  .srcbox .txt{flex:1;word-break:break-all}
+  .mini{border:1px solid var(--line);background:var(--paper);padding:4px 10px;border-radius:8px;font-size:14px;white-space:nowrap}
+  .post-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.ghost{background:var(--bg);color:var(--ink)}
+
+  /* 낱말 풀이 */
+  .w{background:none;border:none;padding:0;color:inherit;font:inherit;border-bottom:2px dotted var(--accent);cursor:help}
+  .tip{position:absolute;z-index:80;max-width:280px;background:var(--ink);color:#fff;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .tip b{color:#ffd88a}
+
+  /* ===== 출처 교육 ===== */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .box h3{margin:0 0 8px;font-size:19px}
+  .ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
+  .ex .k{color:var(--accent);font-weight:700}
+  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .steps3 div{background:var(--green-soft);border-radius:12px;padding:12px;text-align:center;font-size:15px}
+  .steps3 .n{display:block;font-size:26px}
+  .nope{background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+
+  /* ===== 패들렛 도우미 ===== */
+  form.helper{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;margin-bottom:4px}
+  .field small{color:var(--sub);font-weight:400}
+  input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+  textarea{min-height:76px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+  .other{display:none;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px}
+  .other.show{display:block}
+  .result{display:none;margin-top:16px}
+  .result.show{display:block}
+  .preview{white-space:pre-wrap;background:#fbfbf7;border:2px solid var(--green);border-radius:12px;padding:14px;font-size:16px}
+  .alert{border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+  .alert.warn{background:var(--warn-soft);color:var(--warn)}
+  .alert.ok{background:var(--green-soft);color:var(--green)}
+  .check{list-style:none;padding:0;margin:8px 0}
+  .classbox{background:var(--green-soft);border-radius:14px;padding:14px 16px;margin-top:14px}
+  .classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .classes a{display:block;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:800;font-size:18px;padding:12px 0;border-radius:12px;box-shadow:0 3px 0 #134a35}
+  .classes a:active{transform:translateY(2px);box-shadow:0 1px 0 #134a35}
+  .classes a.mine{background:var(--accent);box-shadow:0 3px 0 #b8611f}
+  
+  .check li{padding:2px 0}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+  .toast.show{opacity:1}
+
+  footer{color:var(--sub);font-size:14px;padding:26px 0 40px;border-top:1px solid var(--line);margin-top:40px}
+
+  @media (max-width:760px){
+    .mission,.two,.steps3{grid-template-columns:1fr}
+    .hero h1{font-size:26px}
+    .draw{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="unit">4학년 과학 · 기후변화와 우리 생활 · [4과16-03] 기후변화 대응 방법 조사하기</span>
+    <h1>🌏 기후변화에 어떻게 대응할 수 있을까?<br>세계 여러 나라의 노력 조사 자료실</h1>
+    <p>카드를 골라 읽고, 내 말로 정리해서, 출처와 함께 패들렛에 올려요.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="mission">
+    <div class="step"><b>① 카드 고르기</b><span>🎲 뽑기를 누르거나 궁금한 카드를 골라요.</span></div>
+    <div class="step"><b>② 읽고 내 말로 정리하기</b><span>점선 낱말을 누르면 뜻이 나와요.</span></div>
+    <div class="step"><b>③ 출처와 함께 올리기</b><span>아래 글쓰기 도우미로 패들렛 글을 만들어요.</span></div>
+  </div>
+
+  <nav class="jump" aria-label="바로 가기">
+    <a href="#cards">🗂 조사 카드</a>
+    <a href="#source">📚 출처 쓰는 법</a>
+    <a href="#helper">📝 패들렛 글쓰기 도우미</a>
+    <a href="teacher.html">👩‍🏫 선생님 안내·링크 만들기</a>
+  </nav>
+
+  <!-- ===== 조사 카드 ===== -->
+  <section id="cards">
+    <h2>🗂 조사 카드</h2>
+    <p class="lead">세계 여러 나라, 우리나라, 우리 생활에서 기후변화에 대응하는 방법이에요. 카드를 누르면 자세한 글이 열려요.</p>
+    <div class="toolbar" role="group" aria-label="카드 고르기">
+      <button class="chip" data-f="all" aria-pressed="true">전체</button>
+      <button class="chip" data-f="world" aria-pressed="false">🌍 세계 여러 나라</button>
+      <button class="chip" data-f="korea" aria-pressed="false">🇰🇷 우리나라</button>
+      <button class="chip" data-f="life" aria-pressed="false">🏠 우리 생활</button>
+      <button class="draw" id="drawBtn">🎲 조사할 카드 뽑기</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ===== 출처 교육 ===== -->
+  <section id="source">
+    <h2>📚 출처, 왜 쓰고 어떻게 쓸까?</h2>
+    <p class="lead">글, 사진, 그림, 영상에는 만든 사람의 노력이 담겨 있어요. 만든 사람이 가지는 이런 권리를 <b>저작권</b>이라고 해요.</p>
+    <div class="two">
+      <div class="box">
+        <h3>🤔 출처를 쓰는 까닭</h3>
+        <ul>
+          <li>자료를 만든 사람의 노력을 <b>존중</b>할 수 있어요.</li>
+          <li>읽는 사람이 내용이 맞는지 <b>직접 확인</b>할 수 있어요.</li>
+          <li>내 생각과 다른 사람의 자료를 <b>구별</b>할 수 있어요.</li>
+        </ul>
+        <h3 style="margin-top:14px">✍️ 출처 쓰는 순서</h3>
+        <p style="margin:0">누가(사이트·기관 이름) → 무엇을(글 제목) → 어디서(주소) → 언제(내가 본 날)</p>
+        <div class="ex"><span class="k">웹 자료</span> 서울특별시, 「기후동행카드 오는 1월 27일 첫선!」, https://mediahub.seoul.go.kr/archives/2009830 (2026. 12. 3. 확인)</div>
+        <div class="ex"><span class="k">책</span> 「과학 4-2」 교과서, ○○쪽</div>
+      </div>
+      <div class="box">
+        <h3>🔄 복사 대신 내 말로 바꿔 쓰기</h3>
+        <div class="steps3">
+          <div><span class="n">📖</span>끝까지<br>읽어요</div>
+          <div><span class="n">🙈</span>화면을 가리고<br>친구에게 말하듯<br>말해 봐요</div>
+          <div><span class="n">✏️</span>말한 대로 쓰고<br>다시 보며<br>고쳐요</div>
+        </div>
+        <div class="nope">
+          ❌ 문장을 그대로 복사해서 붙여 넣지 않아요.<br>
+          ❌ 뜻을 모르는 낱말은 쓰지 않아요. 점선 낱말을 누르거나 선생님께 물어봐요.<br>
+          ❌ 검색 결과 요약이나 인공지능 답도 그대로 옮기지 않아요. 원래 자료를 열어 확인해요.<br>
+          📷 사진을 쓸 때도 출처를 꼭 써요. 직접 그리면 더 좋아요!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 패들렛 글쓰기 도우미 ===== -->
+  <section id="helper">
+    <h2>📝 패들렛 글쓰기 도우미</h2>
+    <p class="lead">빈칸을 <b>내 말로</b> 채우면 패들렛에 붙여 넣을 글이 만들어져요. 출처는 자동으로 들어가요.</p>
+    <form class="helper" id="helperForm" autocomplete="off">
+      <div class="field">
+        <label for="fCard">1. 내가 조사한 카드</label>
+        <select id="fCard"></select>
+        <div class="other" id="otherBox">
+          <p style="margin:0 0 8px;font-size:15px">직접 찾은 자료의 출처를 적어요.</p>
+          <div class="field"><label for="oOrg">사이트·기관 이름 <small>(예: 기후행동포털)</small></label><input type="text" id="oOrg"></div>
+          <div class="field"><label for="oTitle">글 제목</label><input type="text" id="oTitle"></div>
+          <div class="field" style="margin-bottom:0"><label for="oUrl">주소(URL)</label><input type="text" id="oUrl" placeholder="https://"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fWho">2. 누가? <small>(나라, 도시, 단체)</small></label>
+        <input type="text" id="fWho">
+      </div>
+      <div class="field">
+        <label for="fWhat">3. 무엇을 했나요? <small>(1~2문장, 내 말로)</small></label>
+        <textarea id="fWhat" placeholder="예) ○○는 △△을 해서 □□을 줄였어요."></textarea>
+      </div>
+      <div class="field">
+        <label for="fWhy">4. 이것이 기후변화 대응에 어떻게 도움이 될까요?</label>
+        <textarea id="fWhy" placeholder="예) 왜냐하면 ~ 때문이에요."></textarea>
+      </div>
+      <div class="field">
+        <label for="fMe">5. 나의 생각 또는 우리가 할 수 있는 일</label>
+        <textarea id="fMe" placeholder="예) 나도 ~을 실천해 보고 싶어요. / ~가 인상 깊었어요."></textarea>
+      </div>
+      <button type="submit" class="btn primary">✨ 패들렛 글 만들기</button>
+
+      <div class="result" id="result">
+        <div id="alerts"></div>
+        <ul class="check" id="checklist"></ul>
+        <div class="preview" id="preview"></div>
+        <div class="classbox">
+          <p style="margin:0 0 8px;font-weight:700" id="classLead">🚀 우리 반을 누르면 글이 복사되고 패들렛이 열려요.</p>
+          <div class="classes" id="classes"></div>
+          <p style="margin:10px 0 0;font-size:15px;color:var(--sub)">패들렛에서 <b>+</b> 를 누르고, 글 칸에 <b>Ctrl + V</b>로 붙여 넣어요. 제목에는 <b>번호와 이름</b>을 써요.</p>
+        </div>
+        <div class="post-foot">
+          <button type="button" class="btn ghost" id="copyPost">📋 글만 복사하기</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    이 자료는 2026년 11월 28일에 각 카드에 적힌 출처를 직접 확인하여 만들었어요. 제작: 고라니선생 · 수업에 자유롭게 쓰되, 다시 올릴 때는 제작자와 출처를 밝혀 주세요. 숫자와 정보는 시간이 지나면 바뀔 수 있으니, 출처를 열어 최신 내용을 확인해 보세요.<br>
+    더 찾아보고 싶다면: <a href="https://www.gihoo.or.kr" target="_blank" rel="noopener">기후행동포털</a> · <a href="https://kaccc.kei.re.kr" target="_blank" rel="noopener">국가기후위기적응센터</a>
+  </footer>
+</div>
+
+<!-- 자세히 보기 창 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+  <article class="post" id="post"></article>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   조사 카드 자료
+   - 본문 속 [[낱말|뜻]] 은 눌러서 뜻을 보는 낱말 풀이로 바뀜
+   - sources 의 첫 번째가 대표 출처(패들렛 글에 자동 입력)
+   ========================================================= */
+const CARDS = [
+{
+  id:"paris", group:"world", emoji:"🤝", who:"전 세계 여러 나라", tag:"함께 약속",
+  title:"지구 온도를 지키자! 파리 협정",
+  hook:"세계 여러 나라가 온실가스를 줄이기로 함께 약속했어요.",
+  body:[
+    "2015년 12월, 프랑스 파리에 세계 여러 나라 대표들이 모였어요. 그리고 기후변화를 막기 위한 큰 [[협정|나라와 나라가 함께 지키기로 정한 약속]]을 맺었어요. 이것이 ‘파리 협정’이에요.",
+    "약속의 핵심은 지구의 평균 기온이 [[산업화 이전|공장과 기계를 많이 쓰기 전. 보통 1850~1900년 무렵을 말해요.]]보다 2℃ 넘게 오르지 않도록 하고, 될 수 있으면 1.5℃까지만 오르도록 막자는 거예요.",
+    "나라마다 [[온실가스|지구를 이불처럼 덮어 더 따뜻하게 만드는 기체. 이산화 탄소가 대표적이에요.]]를 얼마나 줄일지 스스로 목표를 정하고, 5년마다 더 노력한 목표를 새로 내기로 했어요."
+  ],
+  why:"기후변화는 한 나라만 노력해서는 해결할 수 없어요. 여러 나라가 함께 목표를 정하고 서로 확인하면 더 큰 힘을 낼 수 있어요.",
+  num:{big:"195개", label:"2015년 파리 협정을 함께 채택한 나라 수"},
+  think:"모든 나라가 온실가스를 똑같이 줄여야 할까요, 나라마다 다르게 줄여야 할까요? 까닭도 생각해 봐요.",
+  sources:[
+    {org:"유엔기후변화협약(UNFCCC)", title:"The Explainer: The Paris Agreement", date:"2021", url:"https://unfccc.int/node/633242"},
+    {org:"유엔기후변화협약(UNFCCC)", title:"Key aspects of the Paris Agreement", date:"", url:"https://www.unfccc.int/most-requested/key-aspects-of-the-paris-agreement"},
+    {org:"독일 연방환경청(UBA)", title:"The 1.5°C goal of the Paris Agreement", date:"", url:"https://umweltbundesamt.de/en/topics/climate-energy/the-15degc-goal-of-the-paris-agreement"}
+  ]
+},
+{
+  id:"greenwall", group:"world", emoji:"🌳", who:"아프리카 여러 나라", tag:"숲·자연",
+  title:"사막을 막는 나무 띠, 녹색 장벽",
+  hook:"아프리카를 가로지르는 8,000km 초록 띠를 만들고 있어요.",
+  body:[
+    "아프리카 사하라 사막 남쪽에는 비가 적게 오는 ‘[[사헬|사하라 사막 바로 남쪽에 띠처럼 길게 이어진 건조한 지역]]’이 있어요. 이곳은 땅이 메말라 점점 사막처럼 변하고 있어요.",
+    "그래서 아프리카 나라들이 힘을 모아 서쪽 세네갈부터 동쪽 지부티까지 약 8,000km에 이르는 초록 띠를 만들고 있어요. 나무와 풀을 심고 망가진 땅을 되살리는 일이에요. 이것을 ‘녹색 장벽(그레이트 그린 월)’이라고 불러요.",
+    "2007년에 시작했을 때는 11개 나라가 중심이었고, 지금은 아프리카의 20개가 넘는 나라와 세계 여러 단체가 함께하고 있어요."
+  ],
+  why:"나무와 풀은 이산화 탄소를 흡수하고, 땅이 사막으로 변하는 것을 막아 줘요. 사람들이 농사를 짓고 일자리를 얻는 데에도 도움이 돼요.",
+  num:{big:"8,000km", label:"완성되면 아프리카를 가로지를 초록 띠의 길이"},
+  think:"왜 한 나라가 아니라 여러 나라가 함께해야 했을까요?",
+  sources:[
+    {org:"유엔사막화방지협약(UNCCD)", title:"What is the Great Green Wall?", date:"", url:"https://unccd.int/our-work/ggwi"},
+    {org:"유엔사막화방지협약(UNCCD)", title:"Key Results", date:"", url:"https://www.unccd.int/our-work/ggwi/impact"}
+  ]
+},
+{
+  id:"ukcoal", group:"world", emoji:"🏭", who:"영국", tag:"에너지",
+  title:"142년 만에 석탄 발전을 끝낸 영국",
+  hook:"마지막 석탄 발전소가 문을 닫았어요.",
+  body:[
+    "영국은 1882년 세계에서 처음으로 석탄을 태워 전기를 만드는 발전소를 세운 나라예요.",
+    "석탄을 태우면 이산화 탄소가 많이 나와요. 영국은 바람, 햇빛 같은 [[재생 에너지|바람, 햇빛, 물처럼 자연에서 계속 얻을 수 있는 에너지]]를 늘리고 석탄 발전소를 하나씩 닫았어요. 영국 전기 가운데 재생 에너지의 비율은 2007년 약 7%에서 2024년 50%가 넘게 늘었어요.",
+    "그리고 2024년 9월 30일, 마지막 석탄 발전소였던 ‘래트클리프온소어 발전소’가 문을 닫았어요. 142년 만에 영국에서 석탄으로 전기를 만드는 일이 끝난 거예요."
+  ],
+  why:"석탄 대신 바람이나 햇빛으로 전기를 만들면 전기를 만들 때 나오는 온실가스를 크게 줄일 수 있어요.",
+  num:{big:"142년", label:"영국이 석탄으로 전기를 만든 기간(1882~2024년)"},
+  think:"석탄 발전소에서 일하던 사람들은 어떻게 되었을까요? 바뀌는 과정에서 무엇을 함께 챙겨야 할까요?",
+  sources:[
+    {org:"Geographical", title:"UK closes last coal power station after 142 years", date:"2024. 10. 1.", url:"https://geographical.co.uk/news/uk-closes-last-coal-power-station-after-142-years"},
+    {org:"PBS NewsHour(AP 통신)", title:"Britain's last coal-fired electricity plant closes, ending 142 years of coal power in the UK", date:"2024. 9. 30.", url:"https://www.pbs.org/newshour/world/britains-last-coal-fired-electricity-plant-closes-ending-142-years-of-coal-power-in-the-uk"}
+  ]
+},
+{
+  id:"denmark", group:"world", emoji:"💨", who:"덴마크", tag:"에너지",
+  title:"바람으로 전기를 만드는 나라, 덴마크",
+  hook:"전기의 절반 넘게 바람으로 만들어요.",
+  body:[
+    "덴마크는 바다와 맞닿은 곳이 많아 바람이 많이 부는 나라예요. 덴마크는 땅 위와 바다 위에 [[풍력 발전기|바람의 힘으로 커다란 날개를 돌려 전기를 만드는 기계]]를 많이 세웠어요.",
+    "그 결과 2024년 덴마크 전기의 56%를 바람으로 만들었어요. 유럽 나라들 가운데 바람 전기의 비율이 가장 높아요."
+  ],
+  why:"바람으로 전기를 만들 때에는 석탄이나 석유를 태우지 않아 온실가스가 거의 나오지 않아요.",
+  num:{big:"56%", label:"2024년 덴마크 전기 중 바람으로 만든 비율"},
+  think:"우리 주변에서 풍력 발전기를 본 적이 있나요? 바람 전기의 좋은 점과 어려운 점을 생각해 봐요.",
+  sources:[
+    {org:"WindEurope", title:"Wind energy in Europe: 2024 Statistics and the outlook for 2025-2030", date:"2025", url:"https://windeurope.org/data/product/wind-energy-in-europe-2024-statistics-and-the-outlook-for-2025-2030/"},
+    {org:"IEA Wind", title:"Annual Report 2025: Denmark", date:"2025", url:"https://iea-wind.org/annual-report-2025-country-denmark/"}
+  ]
+},
+{
+  id:"costarica", group:"world", emoji:"💧", who:"코스타리카", tag:"에너지",
+  title:"자연의 힘으로 전기를 만드는 코스타리카",
+  hook:"1년 중 250일 넘게 재생 에너지로만 전기를 썼어요.",
+  body:[
+    "코스타리카는 중앙아메리카에 있는 작은 나라예요. 비가 많이 오고 강과 화산이 많아요.",
+    "코스타리카는 강물의 힘([[수력|흐르거나 떨어지는 물의 힘으로 전기를 만드는 것]]), 땅속의 열(지열), 바람(풍력)으로 전기를 만들어요. 2016년에는 나라 전체 전기의 98.1%를 이런 재생 에너지로 만들었고, 1년 중 250일이 넘게 재생 에너지만으로 전기를 썼어요. 그중 수력이 전기의 약 4분의 3을 차지했어요.",
+    "하지만 자동차를 움직이는 연료는 아직 석유에 많이 기대고 있어요."
+  ],
+  why:"자연의 힘으로 전기를 만들면 석탄이나 석유를 태우지 않아 온실가스를 줄일 수 있어요.",
+  num:{big:"98.1%", label:"2016년 코스타리카 전기 중 재생 에너지 비율"},
+  think:"전기는 거의 재생 에너지로 만드는데, 코스타리카가 앞으로 더 노력해야 할 부분은 무엇일까요?",
+  sources:[
+    {org:"세계경제포럼(WEF)", title:"Costa Rica ran entirely on renewable energy for more than 250 days last year", date:"2017", url:"https://weforum.org/stories/2017/04/costa-rica-ran-entirely-on-renewable-energy-for-more-than-250-days-last-year"},
+    {org:"Planète Énergies", title:"Costa Rica, the Renewable Electricity Country", date:"2017", url:"https://www.planete-energies.com/en/medias/close/costa-rica-renewable-electricity-country"}
+  ]
+},
+{
+  id:"kenya", group:"world", emoji:"🌋", who:"케냐", tag:"에너지",
+  title:"땅속 열로 전기를 만드는 케냐",
+  hook:"전기의 절반 가까이를 땅속 열로 만들어요.",
+  body:[
+    "아프리카 동쪽의 케냐에는 땅이 길게 갈라진 커다란 골짜기(리프트밸리)가 있어요. 이곳 땅속 깊은 곳은 아주 뜨거워요.",
+    "케냐는 이 땅속의 뜨거운 열을 이용해 전기를 만들어요. 이것을 [[지열 발전|땅속의 뜨거운 열로 만든 증기의 힘으로 전기를 만드는 방법]]이라고 해요.",
+    "케냐 전기의 약 90%는 지열, 수력, 바람, 햇빛 같은 재생 에너지로 만들어요. 그중 지열이 47%로 가장 많아요. 케냐는 2030년까지 전기를 모두 재생 에너지로 만드는 것을 목표로 하고 있어요."
+  ],
+  why:"땅속 열을 이용하면 석탄이나 석유를 태우지 않고도 밤낮없이 전기를 만들 수 있어 온실가스를 줄일 수 있어요.",
+  num:{big:"47%", label:"케냐 전기 중 지열로 만든 비율"},
+  think:"나라마다 자연환경이 다르면 기후변화에 대응하는 방법도 달라질까요? 우리나라에 알맞은 방법은 무엇일까요?",
+  sources:[
+    {org:"국제에너지기구(IEA)", title:"Kenya 2024 – Executive summary", date:"2024", url:"https://www.iea.org/reports/kenya-2024/executive-summary"},
+    {org:"국제통화기금(IMF)", title:"Kenya Taps the Earth’s Heat", date:"2022. 12.", url:"https://www.imf.org/en/Publications/fandd/issues/2022/12/country-case-kenya-taps-the-earth-heat"}
+  ]
+},
+{
+  id:"france", group:"world", emoji:"🚄", who:"프랑스", tag:"교통",
+  title:"가까운 곳은 비행기 대신 기차로!",
+  hook:"기차로 2시간 30분이면 가는 곳은 비행기를 못 띄워요.",
+  body:[
+    "비행기는 이동할 때 온실가스를 많이 내뿜어요. 그래서 프랑스는 2023년 5월부터 새 규칙을 만들었어요.",
+    "프랑스 안에서 기차로 2시간 30분 안에 갈 수 있는 도시 사이에는 짧은 비행기 노선을 운행하지 못하게 한 거예요. 대신 기차를 타도록 했어요.",
+    "처음에는 파리와 낭트, 리옹, 보르도를 잇는 노선이 해당되었어요. 해당되는 노선이 적어서 효과가 작다는 의견도 있어요."
+  ],
+  why:"같은 거리를 갈 때 기차는 비행기보다 온실가스를 훨씬 적게 내뿜어요.",
+  num:{big:"2시간 30분", label:"기차로 이보다 빨리 갈 수 있으면 비행기 대신 기차!"},
+  think:"이 규칙에 찬성하나요, 반대하나요? 여행하는 사람과 지구의 입장에서 각각 생각해 봐요.",
+  sources:[
+    {org:"Al Jazeera", title:"France bans short-haul flights in effort to fight climate change", date:"2023. 5. 24.", url:"https://www.aljazeera.com/news/2023/5/24/france-bans-short-haul-flights-in-effort-to-fight-climate-change"},
+    {org:"Time Out", title:"It’s official: France has banned short-haul domestic flights", date:"2023", url:"https://www.timeout.com/news/france-is-set-to-ban-short-haul-domestic-flights-120522"},
+    {org:"USA TODAY(AOL)", title:"France bans short domestic flights in favor of high-speed train service", date:"2023", url:"https://www.aol.com/france-bans-short-domestic-flights-192838947.html"}
+  ]
+},
+{
+  id:"copenhagen", group:"world", emoji:"🚲", who:"덴마크 코펜하겐 지역", tag:"교통",
+  title:"자전거 고속도로가 있는 도시",
+  hook:"출퇴근하는 사람 3명 중 1명이 자전거를 타요.",
+  body:[
+    "덴마크의 수도 코펜하겐이 있는 지역은 자전거 타기 좋은 곳으로 유명해요.",
+    "이 지역의 여러 도시가 힘을 모아 ‘자전거 슈퍼 고속도로’를 만들고 있어요. 집과 학교, 일터를 이어 주는 넓고 곧게 뻗은 자전거 전용 길이에요.",
+    "그래서 이 지역에서는 출퇴근하는 사람의 33%, 즉 3명 중 1명이 자전거를 이용해요."
+  ],
+  why:"자동차 대신 자전거를 타면 배기가스와 온실가스가 나오지 않아요. 몸도 건강해져요.",
+  num:{big:"3명 중 1명", label:"덴마크 수도 지역에서 자전거로 출퇴근하는 사람"},
+  think:"우리 학교 주변에 자전거 길을 만든다면 어디에 만들면 좋을까요? 안전을 위해 무엇이 필요할까요?",
+  sources:[
+    {org:"덴마크 수도 지역(Capital Region of Denmark)", title:"Cycling", date:"", url:"https://www.regionh.dk/english/traffic/cycling/pages/cycling.aspx"}
+  ]
+},
+{
+  id:"coolbiz", group:"world", emoji:"👕", who:"일본", tag:"생활 습관",
+  title:"넥타이를 풀어라! 일본의 쿨비즈",
+  hook:"여름에는 에어컨 온도를 28℃ 정도로 맞춰요.",
+  body:[
+    "일본은 여름이 무척 더워서 사무실마다 에어컨을 많이 틀어요. 에어컨을 세게 틀수록 전기를 많이 쓰게 돼요.",
+    "그래서 2005년 일본 환경성은 ‘쿨비즈’라는 캠페인을 시작했어요. 여름에 사무실 에어컨 온도를 28℃ 정도로 맞추고, 넥타이와 정장 대신 시원하고 편한 옷을 입고 일하자는 운동이에요. 겨울에는 난방을 20℃로 맞추는 ‘웜비즈’도 함께 알렸어요.",
+    "일본 환경성은 쿨비즈로 첫해 여름에만 이산화 탄소를 약 46만 톤 줄였다고 계산했어요."
+  ],
+  why:"냉방과 난방에 쓰는 전기와 연료를 줄이면 온실가스도 줄어들어요. 옷차림만 바꿔도 실천할 수 있어요.",
+  num:{big:"28℃", label:"쿨비즈에서 권한 여름철 사무실 냉방 온도"},
+  think:"우리 교실의 여름 에어컨 온도와 겨울 난방 온도는 몇 ℃일까요? 우리 반만의 ‘쿨비즈’ 규칙을 만든다면?",
+  sources:[
+    {org:"일본 환경성(Ministry of the Environment)", title:"Press Release, October 28, 2005 (Cool Biz 결과 발표)", date:"2005. 10. 28.", url:"https://www.env.go.jp/en/press/2005/1028a.html"},
+    {org:"일본 환경성(Ministry of the Environment)", title:"Launching of National Campaign to Fight Global Warming ‘Team Minus 6%’", date:"2005. 4. 28.", url:"https://www.env.go.jp/en/press/2005/0428b.html"}
+  ]
+},
+{
+  id:"netherlands", group:"world", emoji:"🌊", who:"네덜란드", tag:"홍수 대비",
+  title:"강에게 공간을 주자! 네덜란드",
+  hook:"둑만 높이지 않고 강물이 넘칠 자리를 만들어 줬어요.",
+  body:[
+    "네덜란드는 땅이 낮고 큰 강이 여러 개 흐르는 나라예요. 1990년대에 강물이 크게 불어나 피해를 입었고, 비가 더 자주 더 많이 내리면서 홍수 위험이 커지고 있어요.",
+    "예전에는 둑을 더 높이 쌓아 물을 막았어요. 하지만 네덜란드는 생각을 바꿨어요. ‘강에게 공간을 주자!’ 강바닥을 깊게 파고, 둑을 뒤쪽으로 옮기고, 물이 돌아 흘러갈 새 물길을 만들어서 강물이 넘쳐도 안전하게 흘러가도록 했어요.",
+    "라인강, 마스강 등 4개 강의 30곳이 넘는 곳에서 이 공사를 했어요. 덕분에 강 주변에 사는 약 400만 명이 홍수로부터 더 안전해졌어요."
+  ],
+  why:"큰비가 잦아져도 피해를 줄일 수 있도록 미리 대비하는 방법이에요. 강 주변은 공원과 쉼터로도 쓰여요.",
+  num:{big:"약 400만 명", label:"홍수로부터 더 안전해진 사람 수"},
+  think:"둑을 계속 높이는 것과 강에게 공간을 주는 것은 어떤 점이 다를까요?",
+  sources:[
+    {org:"네덜란드 공공사업·수자원관리청(Rijkswaterstaat)", title:"Room for the River", date:"", url:"https://www.rijkswaterstaat.nl/en/water/water-safety/room-for-the-rivers"},
+    {org:"Dutch Water Sector", title:"Room for the River Programme", date:"", url:"https://www.dutchwatersector.com/node/2036/"},
+    {org:"OECD 공공혁신관측소(OPSI)", title:"Room for the River", date:"", url:"https://oecd-opsi.org/?p=12705"}
+  ]
+},
+{
+  id:"tuvalu", group:"world", emoji:"🏝️", who:"투발루", tag:"해수면 상승 대비",
+  title:"바다보다 높게! 투발루의 새 땅",
+  hook:"해수면이 올라가도 잠기지 않는 땅을 만들었어요.",
+  body:[
+    "투발루는 남태평양의 작은 섬나라예요. 9개 섬의 땅을 모두 합쳐도 약 25㎢밖에 되지 않고, 땅의 대부분이 바닷물이 가장 높이 차오를 때보다 1m도 높지 않아요.",
+    "해수면이 올라가면 땅이 바다에 잠길 수 있어요. 그래서 투발루는 유엔, 여러 나라와 함께 수도 푸나푸티에 흙을 메워 높은 땅을 새로 만들었어요. 2100년이 넘어도 바닷물과 폭풍 파도에 잠기지 않도록 설계한 땅이에요.",
+    "2023년에 첫 번째 땅(7.3헥타르)을 완성했고, 2025년 10월에는 8헥타르를 더 완성했어요. 이 땅에는 집과 학교 같은 시설이 들어설 예정이에요."
+  ],
+  why:"해수면이 올라가는 피해에 미리 대비해서, 사람들이 살던 곳에서 계속 안전하게 살 수 있도록 돕는 방법이에요.",
+  num:{big:"2100년", label:"새로 만든 땅이 이때가 넘어도 잠기지 않도록 설계했어요"},
+  think:"우리가 해수면 상승 모형실험에서 본 결과와 투발루의 노력을 연결해 설명해 볼까요?",
+  sources:[
+    {org:"유엔개발계획(UNDP)", title:"Tuvalu and Partners Deliver Landmark Coastal Adaptation Project Creating New Land for the Future", date:"2025. 10. 15.", url:"https://www.undp.org/pacific/press-releases/tuvalu-and-partners-deliver-landmark-coastal-adaptation-project-creating-new-land-future"},
+    {org:"유엔개발계획(UNDP)", title:"A landmark moment: Tuvalu is lifted above sea-level", date:"2023. 11. 30.", url:"https://adaptation-undp.org/landmark-moment-tuvalu-lifted-above-sea-level"}
+  ]
+},
+{
+  id:"bangladesh", group:"world", emoji:"🌀", who:"방글라데시", tag:"태풍 대비",
+  title:"미리 알리고 대피해요, 방글라데시",
+  hook:"강한 폭풍이 와도 목숨을 잃는 사람이 크게 줄었어요.",
+  body:[
+    "방글라데시는 바다와 맞닿은 낮은 땅이 넓어서 ‘사이클론’이라는 강한 열대 폭풍의 피해를 자주 입어요. 사이클론은 우리나라에 오는 태풍과 같은 종류의 폭풍이에요.",
+    "1970년 사이클론 때는 약 50만 명이 목숨을 잃었어요. 그 뒤 방글라데시는 폭풍이 오기 전에 미리 알리는 [[조기 경보|위험이 닥치기 전에 사람들에게 미리 알려 주는 것]] 체계, 튼튼한 대피소, 대피 계획, 바닷가 둑, 해안 숲 가꾸기 등을 준비했어요.",
+    "그 결과 2007년에 더 강한 사이클론이 왔을 때는 목숨을 잃은 사람이 4,234명으로 100배 넘게 줄었어요. 새로 짓는 대피소는 평소에 초등학교로도 쓰여요."
+  ],
+  why:"강한 폭풍 같은 자연재해가 와도 사람들의 생명을 지킬 수 있도록 미리 대비하는 방법이에요.",
+  num:{big:"100배 이상", label:"1970년에 비해 2007년 사이클론 때 목숨을 잃은 사람이 줄어든 정도"},
+  think:"평소에는 학교, 위험할 때는 대피소! 이렇게 한 건물을 두 가지로 쓰면 어떤 점이 좋을까요?",
+  sources:[
+    {org:"세계보건기구 회보(Bulletin of the WHO)", title:"Reduced death rates from cyclones in Bangladesh: what more needs to be done?", date:"2011", url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3302549"},
+    {org:"세계은행(World Bank)", title:"Building Coastal Resilience to Protect Lives and Livelihoods in Bangladesh", date:"2022. 8. 29.", url:"https://www.worldbank.org/en/results/2022/08/29/building-coastal-resilience-to-protect-lives-and-livelihoods-in-bangladesh"}
+  ]
+},
+{
+  id:"earthhour", group:"world", emoji:"💡", who:"세계자연기금(WWF)과 세계 시민", tag:"함께 약속",
+  title:"다 함께 불 끄기, 어스아워",
+  hook:"1년에 한 번, 1시간 동안 전등을 꺼요.",
+  body:[
+    "2007년 3월 31일, 호주 시드니에서 220만 명이 넘는 사람들이 1시간 동안 전등을 껐어요. 기후변화를 걱정하고 있다는 마음을 보여 주기 위해서였어요.",
+    "이 행사는 ‘어스아워(지구촌 전등 끄기)’라는 이름으로 세계로 퍼졌고, 지금은 190개가 넘는 나라가 참여해요. 해마다 3월 하순의 토요일 저녁에 1시간 동안 불을 꺼요.",
+    "1시간 동안 불을 꺼서 아낄 수 있는 전기는 많지 않다는 의견도 있어요. 하지만 세계의 많은 사람이 함께 기후변화에 관심을 보인다는 점에서 의미가 있어요."
+  ],
+  why:"많은 사람이 함께 행동하면 기후변화 문제에 관심이 커지고, 나라와 사회도 대응하도록 이끌 수 있어요.",
+  num:{big:"190개 이상", label:"어스아워에 참여하는 나라 수"},
+  think:"우리 학교에서 어스아워를 한다면 무엇을 끌 수 있을까요? 1시간 뒤에도 이어 갈 실천은 무엇일까요?",
+  sources:[
+    {org:"세계자연기금 영국(WWF-UK)", title:"10 Most Interesting Facts About Earth Hour", date:"", url:"https://www.wwf.org.uk/node/44711"},
+    {org:"Earth Hour", title:"Milestones over the years", date:"", url:"https://earthhour.org/about/milestones"},
+    {org:"SBS News", title:"Factbox: What is Earth Hour?", date:"", url:"https://www.sbs.com.au/news/article/factbox-what-is-earth-hour/fkn6ov64v"}
+  ]
+},
+{
+  id:"krlaw", group:"korea", emoji:"⚖️", who:"대한민국 정부", tag:"법과 약속",
+  title:"2050 탄소중립, 법으로 약속했어요",
+  hook:"우리나라는 탄소중립을 법으로 정한 14번째 나라예요.",
+  body:[
+    "우리나라는 2050년까지 [[탄소중립|내보내는 온실가스와 흡수하는 온실가스의 양을 같게 만들어, 실제로 늘어나는 양을 ‘0’으로 만드는 것]]을 이루겠다는 목표를 세웠어요.",
+    "이 목표를 꼭 지키기 위해 법으로 만들었어요. 「기후위기 대응을 위한 탄소중립·녹색성장 기본법」이 2022년 3월 25일부터 시행되었어요. 이로써 우리나라는 2050 탄소중립을 법으로 정한 14번째 나라가 되었어요.",
+    "이 법에는 2030년까지 온실가스를 2018년보다 40% 줄이는 목표도 담겼어요."
+  ],
+  why:"법으로 정하면 정부가 계획을 세우고 꾸준히 점검해야 하기 때문에 약속을 더 잘 지킬 수 있어요.",
+  num:{big:"2050년", label:"우리나라가 탄소중립을 이루기로 한 해"},
+  think:"2050년에 나는 몇 살일까요? 그때 우리 동네는 어떤 모습이면 좋을까요?",
+  sources:[
+    {org:"대한민국 정책브리핑", title:"(정책기자단) 탄소중립기본법 시행 관련 기사", date:"2022", url:"https://www.korea.kr/news/reporterView.do?newsId=148900007"},
+    {org:"스마트투데이", title:"‘탄소중립·녹색성장기본법’ 3월 25일부터 본격 시행", date:"2022. 3. 22.", url:"https://www.smarttoday.co.kr/ko-kr/articles/22782"}
+  ]
+},
+{
+  id:"getbeol", group:"korea", emoji:"🦀", who:"대한민국", tag:"숲·자연",
+  title:"이산화 탄소를 품는 우리 갯벌",
+  hook:"우리 갯벌은 승용차 11만 대가 내뿜는 만큼 이산화 탄소를 흡수해요.",
+  body:[
+    "[[갯벌|바닷물이 빠지면 드러나고, 들어오면 잠기는 넓은 진흙 땅]]은 우리나라 서해안과 남해안에 넓게 펼쳐져 있어요.",
+    "2021년 7월, 서천·고창·신안·보성-순천 갯벌이 ‘한국의 갯벌’이라는 이름으로 유네스코 세계자연유산이 되었어요. 그 뒤 서산·무안·고흥·여수 갯벌도 더해졌어요.",
+    "연구에 따르면 우리나라 갯벌은 1년에 이산화 탄소를 약 26만 톤 흡수해요. 승용차 11만 대가 1년 동안 내뿜는 양과 비슷해요. 우리나라는 갯벌을 보호 구역으로 정해 지키고, 망가진 갯벌을 되살리는 계획을 세웠어요."
+  ],
+  why:"갯벌을 지키면 이산화 탄소를 흡수하는 자연의 힘을 지킬 수 있고, 갯벌에 사는 많은 생물도 함께 지킬 수 있어요.",
+  num:{big:"26만 톤", label:"우리 갯벌이 1년에 흡수하는 이산화 탄소 양"},
+  think:"숲과 갯벌 같은 자연환경을 지키는 것이 왜 기후변화 대응이 될까요? 설명해 볼까요?",
+  sources:[
+    {org:"대한민국 정책브리핑", title:"“우리 갯벌, 소중한 자연유산이자 탄소중립 중요한 대안”", date:"2021. 10. 5.", url:"https://www.korea.kr/briefing/policyBriefingView.do?newsId=148893860"},
+    {org:"세계일보", title:"한국갯벌 블루카본 기능 밝혀", date:"2021. 7. 6.", url:"https://www.segye.com/newsView/20210706515072"},
+    {org:"대한민국 정책브리핑", title:"(외교부 보도자료) 한국의 갯벌 확대 등재", date:"", url:"https://m.korea.kr/briefing/pressReleaseView.do?newsId=156788716"}
+  ]
+},
+{
+  id:"shelter", group:"korea", emoji:"🧊", who:"대한민국 정부와 지방자치단체", tag:"폭염 대비",
+  title:"더위를 피하는 곳, 무더위쉼터",
+  hook:"폭염 때 누구나 무료로 쉬어 갈 수 있어요.",
+  body:[
+    "여름철 [[폭염|아주 심한 더위]]은 열사병 같은 [[온열질환|더위 때문에 생기는 병. 어지러움, 두통, 근육 경련 등이 나타나요.]]을 일으킬 수 있어요.",
+    "그래서 행정복지센터, 도서관, 은행 같은 곳에 ‘무더위쉼터’를 마련했어요. 누구나 무료로 들어가 시원하게 쉴 수 있고, 폭염특보가 내려지면 문을 여는 시간을 늘리기도 해요.",
+    "가까운 무더위쉼터는 ‘안전디딤돌’ 앱이나 지도 앱에서 ‘무더위쉼터’를 검색하면 찾을 수 있어요."
+  ],
+  why:"더위가 심해져도 사람들, 특히 어르신과 어린이의 건강을 지킬 수 있도록 미리 대비하는 방법이에요.",
+  num:{big:"누구나 무료", label:"무더위쉼터 이용 방법"},
+  think:"폭염일 때 우리 동네에서 시원하게 쉴 수 있는 곳은 어디일까요? 가족과 함께 찾아봐요.",
+  sources:[
+    {org:"기상청", title:"자연재난행동요령 – 폭염", date:"", url:"https://www.weather.go.kr/w/hazard/safety-guide/heatwave.do"},
+    {org:"파이낸셜뉴스", title:"“폭염 땐 쉼터 찾고, 어지러우면 119 상담 이용하세요”", date:"2026. 6. 24.", url:"https://www.fnnews.com/news/202606241155454494"}
+  ]
+},
+{
+  id:"cpoint", group:"korea", emoji:"🥤", who:"대한민국 정부", tag:"생활 습관",
+  title:"텀블러 쓰면 포인트! 탄소중립실천포인트",
+  hook:"환경을 지키는 행동을 하면 포인트를 줘요.",
+  body:[
+    "우리나라에는 환경을 지키는 행동을 하면 포인트를 주는 ‘탄소중립실천포인트’ 제도가 있어요. 2022년부터 시작했어요.",
+    "카페에서 텀블러나 다회용 컵 쓰기, 종이 대신 전자 영수증 받기, 다회용기 쓰기, [[리필 스테이션|빈 통을 가져가 세제나 샴푸 등을 필요한 만큼만 담아 오는 가게]] 이용하기, 다 쓴 휴대폰 반납하기 같은 행동을 하면 포인트가 쌓여요.",
+    "모은 포인트는 1년에 최대 7만 원까지 돈이나 카드 포인트로 받을 수 있어요(2023년 안내 기준)."
+  ],
+  why:"좋은 행동에 보상을 주면 더 많은 사람이 생활 속 실천에 참여하게 돼요.",
+  num:{big:"7만 원", label:"1년에 받을 수 있는 최대 포인트(2023년 안내 기준)"},
+  think:"이 가운데 우리 가족이 함께 실천할 수 있는 행동은 무엇일까요?",
+  sources:[
+    {org:"농촌진흥청 웹진(참고: 한국환경공단)", title:"녹색생활 실천이 혜택으로 돌아온다 – 탄소중립실천포인트제", date:"2023. 10.", url:"https://rda.go.kr/webzine/2023/10/sub3-2.html"}
+  ]
+},
+{
+  id:"seoulcard", group:"korea", emoji:"🚇", who:"서울특별시", tag:"교통",
+  title:"대중교통 무제한, 기후동행카드",
+  hook:"자동차 대신 버스, 지하철, 자전거를 타도록 도와요.",
+  body:[
+    "서울시는 2024년 1월 27일부터 ‘기후동행카드’를 내놓았어요. 처음 나왔을 때 한 달에 6만 원대로 서울의 지하철, 버스, 공공자전거 ‘따릉이’를 횟수 제한 없이 탈 수 있는 교통카드였어요.",
+    "자동차 대신 [[대중교통|버스, 지하철처럼 여러 사람이 함께 타는 교통수단]]을 타는 사람이 늘어나도록 하려는 거예요. 서울시는 이 카드로 승용차 이용이 1년에 약 1만 3천 대 줄고, 온실가스는 1년에 약 3만 2천 톤 줄어들 것으로 예상했어요.",
+    "가격과 이용 방법은 바뀔 수 있으니 최신 정보는 서울시 누리집에서 확인해요."
+  ],
+  why:"여러 사람이 함께 타는 대중교통을 이용하면 한 사람이 내뿜는 온실가스를 줄일 수 있어요.",
+  num:{big:"3만 2천 톤", label:"서울시가 예상한 1년 온실가스 감축량"},
+  think:"우리 지역에도 이런 카드가 생긴다면 사람들의 생활은 어떻게 달라질까요?",
+  sources:[
+    {org:"서울특별시 교통분야 누리집", title:"기후동행카드 관련 보도", date:"", url:"https://news.seoul.go.kr/traffic/archives/510043"},
+    {org:"내 손안에 서울", title:"‘기후동행카드’ 오는 1월 27일 첫선! 친환경 교통혁신 시작", date:"2023. 12. 19.", url:"https://mediahub.seoul.go.kr/archives/2009830"}
+  ]
+},
+{
+  id:"promise", group:"life", emoji:"🤙", who:"우리 모두", tag:"생활 습관",
+  title:"기후시민 약속 10가지",
+  hook:"생활 속에서 지킬 수 있는 약속을 알아봐요.",
+  body:[
+    "‘기후행동 실천포털’ 누리집에는 기후변화에 대응하기 위해 우리가 지킬 수 있는 ‘기후시민 약속 10가지’가 있어요. 그중 몇 가지를 알아봐요.",
+    "• 가까운 거리는 걷거나 자전거를 타요.\n• 대중교통을 이용해요.\n• 플라스틱 사용을 줄이고 자원을 다시 써요.\n• 나무를 심고 자연과 함께 살아가요.\n• 먹을 만큼만 준비하고 쓰레기를 줄여요.\n• 이웃과 함께 [[지속가능한|지금뿐 아니라 미래 세대도 계속 잘 살아갈 수 있는]] 마을을 만들어요.",
+    "이 누리집은 생활 속 실천을 에너지 절약, 친환경 소비, 친환경 교통, 자원 순환, [[흡수원|이산화 탄소를 빨아들여 품고 있는 숲, 갯벌 같은 곳]] 보호의 5가지 분야로 나누어 안내해요."
+  ],
+  why:"한 사람 한 사람의 작은 실천이 모이면 에너지 사용과 쓰레기가 줄어 온실가스를 줄일 수 있어요.",
+  num:{big:"10가지", label:"기후시민 약속"},
+  think:"10가지 약속 가운데 우리 반이 함께 지킬 약속을 하나 고른다면 무엇이 좋을까요? 까닭도 말해 봐요.",
+  sources:[
+    {org:"기후행동 실천포털", title:"기후시민 약속 10가지", date:"", url:"https://www.gihoo.or.kr/main"}
+  ]
+},
+{
+  id:"winter", group:"life", emoji:"🧦", who:"우리 집과 교실", tag:"생활 습관",
+  title:"겨울엔 18~20℃, 내복 입기",
+  hook:"난방 온도는 낮추고 옷은 따뜻하게!",
+  body:[
+    "겨울철 알맞은 실내 온도는 18~20℃예요. 난방 온도를 필요 이상으로 높이면 에너지를 많이 쓰게 되고, 공기가 건조해져 건강에도 좋지 않아요.",
+    "조금 쌀쌀하게 느껴진다면 내복을 입어 보세요. 내복만 입어도 [[체감 온도|실제 온도와 달리 우리 몸이 느끼는 온도]]가 3~4℃ 정도 올라가요. 카디건이나 무릎 담요, 양말도 도움이 돼요.",
+    "창문 틈에 문풍지나 ‘뽁뽁이(에어캡)’를 붙여 새어 나가는 열을 막는 것도 좋은 방법이에요."
+  ],
+  why:"난방에 쓰는 에너지를 줄이면 온실가스도 줄어들어요.",
+  num:{big:"18~20℃", label:"겨울철 알맞은 실내 온도"},
+  think:"지금 우리 교실 온도는 몇 ℃인지 온도계로 재 볼까요?",
+  sources:[
+    {org:"내 손안에 서울", title:"이렇게 하면 올 겨울 난방비 걱정 끝", date:"", url:"https://mediahub.seoul.go.kr/archives/173483"}
+  ]
+}
+];
+
+const GROUP_NAME = {world:"🌍 세계", korea:"🇰🇷 우리나라", life:"🏠 우리 생활"};
+
+/* ===== 도구 함수 ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+// [[낱말|뜻]] → 누르면 뜻이 보이는 버튼
+const gloss = s => esc(s).replace(/\[\[(.+?)\|(.+?)\]\]/g, (m,w,d)=>`<button type="button" class="w" data-def="${d}">${w}</button>`).replace(/\n/g,"<br>");
+// 낱말 표시를 뺀 순수 글자
+const plain = s => s.replace(/\[\[(.+?)\|(.+?)\]\]/g, "$1");
+function today(){const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`}
+function cite(src){
+  if(!src.url){ return `「${src.org}」, ${src.page||""}`.trim(); }
+  return `${src.org}, 「${src.title}」${src.date?`(${src.date})`:""}, ${src.url} (${today()} 확인)`;
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){ // 파일로 열었을 때 등 대체 방법
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    ta.remove();return ok;
+  }
+}
+
+/* ===== 카드 그리기 ===== */
+let filter="all";
+function renderGrid(){
+  const g=$("#grid");
+  g.innerHTML=CARDS.filter(c=>filter==="all"||c.group===filter).map(c=>`
+    <button class="card g-${c.group}" data-id="${c.id}" id="card-${c.id}">
+      <div class="top"><span class="emo">${c.emoji}</span><span class="badge">${GROUP_NAME[c.group]}</span></div>
+      <span class="who">${esc(c.who)}</span>
+      <h3>${esc(c.title)}</h3>
+      <p class="hook">${esc(c.hook)}</p>
+      <span class="tag"># ${esc(c.tag)}</span>
+    </button>`).join("");
+}
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  renderGrid();
+}));
+$("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openPost(c.dataset.id)});
+
+/* ===== 카드 뽑기: 이 기기에서 최근에 뽑은 카드는 되도록 피함 ===== */
+function getSeen(){try{return JSON.parse(localStorage.getItem("cc-seen")||"[]")}catch(e){return []}}
+function setSeen(a){try{localStorage.setItem("cc-seen",JSON.stringify(a))}catch(e){}}
+$("#drawBtn").addEventListener("click",()=>{
+  const pool=CARDS.filter(c=>filter==="all"||c.group===filter);
+  let seen=getSeen();
+  let cand=pool.filter(c=>!seen.includes(c.id));
+  if(!cand.length){cand=pool;seen=[];}
+  const pick=cand[Math.floor(Math.random()*cand.length)];
+  setSeen([...seen,pick.id]);
+  const el=document.getElementById("card-"+pick.id);
+  document.querySelectorAll(".card.picked").forEach(x=>x.classList.remove("picked"));
+  el.classList.add("picked");el.scrollIntoView({behavior:"smooth",block:"center"});
+  toast(`🎉 ${pick.who} 카드가 나왔어요!`);
+  setTimeout(()=>openPost(pick.id),900);
+});
+
+/* ===== 자세히 보기(블로그형 글) ===== */
+function openPost(id){
+  const c=CARDS.find(x=>x.id===id);if(!c)return;
+  $("#post").innerHTML=`
+    <div class="post-head ${c.group}">
+      <button class="close" id="closeBtn" aria-label="닫기">✕ 닫기</button>
+      <div class="emo">${c.emoji}</div>
+      <div class="who">${GROUP_NAME[c.group]} · ${esc(c.who)}</div>
+      <h2 id="postTitle">${esc(c.title)}</h2>
+    </div>
+    <div class="post-body">
+      <div class="nocopy" id="readArea">
+        <h4>🔎 무슨 일을 했나요?</h4>
+        ${c.body.map(p=>`<p>${gloss(p)}</p>`).join("")}
+        <div class="numbox"><span class="big">${esc(c.num.big)}</span><span class="lbl">${esc(c.num.label)}</span></div>
+        <h4>🌱 기후변화 대응에 어떻게 도움이 될까요?</h4>
+        <p>${gloss(c.why)}</p>
+        <h4>💭 생각해 보기</h4>
+        <p class="think">${gloss(c.think)}</p>
+      </div>
+      <h4>📚 출처 <small style="color:var(--sub);font-weight:400">(패들렛에 올릴 때 꼭 함께 써요)</small></h4>
+      <div class="srcbox">
+        ${c.sources.map((s,i)=>`<div class="one"><span class="txt">${i===0?"⭐ ":""}${esc(cite(s))}${s.url?` <a href="${esc(s.url)}" target="_blank" rel="noopener">[열기]</a>`:""}</span>
+          <button type="button" class="mini" data-src="${i}">출처 복사</button></div>`).join("")}
+      </div>
+      <p style="font-size:14px;color:var(--sub);margin-top:6px">⭐ 표시가 대표 출처예요. 영어 사이트는 [열기]를 눌러 사진과 숫자를 확인해 봐요.</p>
+      <div class="post-foot">
+        <button type="button" class="btn primary" id="useCard">📝 이 카드로 패들렛 글 쓰기</button>
+        <button type="button" class="btn ghost" id="closeBtn2">다른 카드 보기</button>
+      </div>
+    </div>`;
+  $("#modal").classList.add("open");document.body.style.overflow="hidden";
+  $("#closeBtn").focus();
+  $("#closeBtn").onclick=$("#closeBtn2").onclick=closePost;
+  $("#post").querySelectorAll("[data-src]").forEach(b=>b.onclick=async()=>{
+    const ok=await copyText(cite(c.sources[+b.dataset.src]));
+    toast(ok?"📋 출처를 복사했어요!":"복사가 안 되면 직접 옮겨 적어 주세요.");
+  });
+  $("#useCard").onclick=()=>{closePost();$("#fCard").value=c.id;fillFromCard();location.hash="";$("#helper").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#fWhat").focus(),600)};
+  // 본문을 복사하려고 하면 안내
+  $("#readArea").addEventListener("copy",e=>{e.preventDefault();toast("✋ 복사 대신 내 말로 써 봐요!")});
+}
+function closePost(){$("#modal").classList.remove("open");document.body.style.overflow="";hideTip()}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closePost()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePost()});
+
+/* ===== 낱말 풀이 말풍선 ===== */
+let tipEl=null;
+function hideTip(){if(tipEl){tipEl.remove();tipEl=null}}
+document.addEventListener("click",e=>{
+  const w=e.target.closest(".w");
+  hideTip();
+  if(!w)return;
+  e.stopPropagation();
+  tipEl=document.createElement("div");tipEl.className="tip";
+  tipEl.innerHTML=`<b>${esc(w.textContent)}</b> : ${esc(w.dataset.def)}`;
+  document.body.appendChild(tipEl);
+  const r=w.getBoundingClientRect();
+  const left=Math.min(window.scrollX+r.left, window.scrollX+document.documentElement.clientWidth-tipEl.offsetWidth-10);
+  tipEl.style.left=Math.max(8,left)+"px";tipEl.style.top=(window.scrollY+r.bottom+6)+"px";
+},true);
+window.addEventListener("scroll",hideTip,{passive:true});
+$("#modal").addEventListener("scroll",hideTip,{passive:true});
+
+/* ===== 패들렛 글쓰기 도우미 ===== */
+const sel=$("#fCard");
+sel.innerHTML=`<option value="">— 카드를 골라요 —</option>`+
+  ["world","korea","life"].map(g=>`<optgroup label="${GROUP_NAME[g]}">`+
+    CARDS.filter(c=>c.group===g).map(c=>`<option value="${c.id}">${c.emoji} ${esc(c.who)} – ${esc(c.title)}</option>`).join("")+`</optgroup>`).join("")+
+  `<option value="other">🔍 직접 찾은 다른 자료</option>`;
+function fillFromCard(){
+  const v=sel.value;
+  $("#otherBox").classList.toggle("show",v==="other");
+  const c=CARDS.find(x=>x.id===v);
+  if(c) $("#fWho").value=c.who;
+}
+sel.addEventListener("change",fillFromCard);
+
+// 카드 문장을 그대로 옮겼는지 살펴보기(띄어쓰기·문장부호 빼고 14글자 이상 같으면 표시)
+const norm=s=>s.replace(/[\s.,·‘’“”'"!?()「」~\-–]/g,"");
+function copiedParts(input,card){
+  if(!card)return [];
+  const src=norm([...card.body,card.why,card.hook].map(plain).join(""));
+  const t=norm(input);const N=14;const found=[];
+  for(let i=0;i+N<=t.length;i++){
+    const piece=t.slice(i,i+N);
+    if(src.includes(piece)){found.push(piece);i+=N-1;}
+  }
+  return found;
+}
+
+$("#helperForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=sel.value, c=CARDS.find(x=>x.id===v);
+  const who=$("#fWho").value.trim(), what=$("#fWhat").value.trim(), why=$("#fWhy").value.trim(), me=$("#fMe").value.trim();
+  const alerts=[], checks=[];
+
+  // 출처 만들기
+  let source="";
+  if(c) source=cite(c.sources[0]);
+  else if(v==="other"){
+    const o=$("#oOrg").value.trim(), t=$("#oTitle").value.trim(), u=$("#oUrl").value.trim();
+    if(o&&t&&u) source=`${o}, 「${t}」, ${u} (${today()} 확인)`;
+  }
+
+  checks.push([!!v,"조사한 카드를 골랐어요"]);
+  checks.push([!!source,"출처가 들어갔어요"]);
+  checks.push([what.length>=15,"무엇을 했는지 썼어요"]);
+  checks.push([why.length>=10,"기후변화 대응에 어떻게 도움이 되는지 썼어요"]);
+  checks.push([me.length>=5,"나의 생각을 썼어요"]);
+
+  if(v==="other"&&!source) alerts.push(["warn","직접 찾은 자료는 사이트 이름, 글 제목, 주소를 모두 적어야 출처가 완성돼요."]);
+  const copied=[...copiedParts(what,c),...copiedParts(why,c)];
+  if(copied.length) alerts.push(["warn",`✋ 카드의 문장을 그대로 옮긴 부분이 있는 것 같아요. 화면을 가리고 친구에게 설명하듯 <b>내 말로</b> 바꿔 볼까요?`]);
+  if(checks.every(x=>x[0])&&!copied.length) alerts.push(["ok","👍 잘했어요! 아래 글을 복사해서 패들렛에 올려요."]);
+
+  const groupLabel=c?GROUP_NAME[c.group]:"🔍 더 찾아본 자료";
+  const title=c?c.title:"내가 찾은 기후변화 대응 방법";
+  const text=
+`[${groupLabel}] ${title}
+👤 누가: ${who||"(빈칸)"}
+🛠 무엇을: ${what||"(빈칸)"}
+🌱 왜 도움이 될까: ${why||"(빈칸)"}
+💬 나의 생각: ${me||"(빈칸)"}
+📚 출처: ${source||"(빈칸)"}`;
+
+  $("#alerts").innerHTML=alerts.map(([k,m])=>`<div class="alert ${k}">${m}</div>`).join("");
+  $("#checklist").innerHTML=checks.map(([ok,m])=>`<li>${ok?"✅":"⬜"} ${m}</li>`).join("");
+  $("#preview").textContent=text;
+  $("#result").classList.add("show");
+  $("#result").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+/* ===== 반별 패들렛 바로 가기 =====
+   선생님 안내(teacher.html)에서 만든 링크의 ?c= 값에 [반 이름, 패들렛 주소] 목록이 들어 있음 */
+function readClasses(){
+  try{
+    const raw=new URLSearchParams(location.search).get("c"); if(!raw) return [];
+    const b64=raw.replace(/-/g,"+").replace(/_/g,"/");
+    const json=decodeURIComponent(escape(atob(b64)));
+    return JSON.parse(json).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&/^https:\/\/[^\s"<>]+$/.test(x[1]||"")).slice(0,12);
+  }catch(e){return []}
+}
+const CLASSES=readClasses();
+function myClass(){try{return localStorage.getItem("cc-class-name")}catch(e){return null}}
+if(CLASSES.length){
+  $("#classes").innerHTML=CLASSES.map(([n,u],i)=>
+    `<a href="${esc(u)}" target="_blank" rel="noopener" data-i="${i}" class="${myClass()===n?"mine":""}">${esc(n)}</a>`).join("");
+  $("#classes").addEventListener("click",e=>{
+    const a=e.target.closest("a");if(!a)return;
+    const name=CLASSES[+a.dataset.i][0];
+    try{localStorage.setItem("cc-class-name",name)}catch(_){}
+    document.querySelectorAll("#classes a").forEach(x=>x.classList.toggle("mine",x===a));
+    copyText($("#preview").textContent).then(ok=>toast(ok?`📋 복사 완료! ${name} 패들렛에 붙여 넣어요.`:"복사가 안 되면 글을 직접 옮겨 적어 주세요."));
+  });
+}else{
+  $("#classLead").textContent="📋 글을 복사해서 선생님이 알려 준 패들렛에 붙여 넣어요.";
+  $("#classes").style.display="none";
+  $("#copyPost").classList.replace("ghost","primary");
+  $("#copyPost").textContent="📋 글 복사하기";
+}
+$("#copyPost").addEventListener("click",async()=>{
+  const ok=await copyText($("#preview").textContent);
+  toast(ok?"📋 복사했어요! 패들렛에 붙여 넣어요.":"복사가 안 되면 글을 직접 옮겨 적어 주세요.");
+});
+
+renderGrid();
+</script>
+</body>
+</html>
